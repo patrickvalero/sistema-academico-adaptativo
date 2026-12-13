@@ -1,0 +1,71 @@
+
+flowchart TB
+
+    subgraph APP["CAPA DE APLICACION"]
+        L["LAUNCHER<br/>Main<br/>ConsoleApplication"]
+    end
+
+    subgraph CORE["CAPA DE PROCESAMIENTO ADAPTATIVO"]
+        AC["ADAPTIVE-CORE<br/>AdaptiveProcessor<br/>AdaptiveSelector<br/>ReflectionPluginLoader"]
+    end
+
+    subgraph API["CONTRATO COMUN"]
+        PA["PLUGIN-API<br/>Strategy I,O<br/>ExecutionContext<br/>Result"]
+    end
+
+    subgraph DOMAIN["MODELO DE DOMINIO"]
+        D["DOMAIN<br/>Student<br/>Grade<br/>GradeBookSnapshot<br/>AnalysisReport<br/>ExecutionHistory"]
+    end
+
+    subgraph PLUGINS["COMPONENTES DE PROCESAMIENTO"]
+        PJ["PLUGINS-JAVA<br/>BasicJavaStrategy<br/>StreamJavaStrategy"]
+        PS["PLUGINS-SCALA<br/>ScalaAnalysisStrategy"]
+    end
+
+    subgraph DATA["CAPA DE PERSISTENCIA"]
+        P["PERSISTENCE<br/>StudentRepository<br/>SqliteStudentRepository"]
+        JDBC["SQLite JDBC Driver"]
+        DB[("academic.db<br/>Base de datos SQLite")]
+    end
+
+    SCALA["Scala 3.3.6 Library"]
+
+    L -->|Dependencia Maven| AC
+    L -->|Dependencia Maven| PA
+    L -->|Dependencia Maven| D
+    L -->|Dependencia Maven| PJ
+    L -->|Dependencia Maven| PS
+    L -->|Dependencia Maven| P
+
+    AC -->|Dependencia Maven| PA
+    AC -->|Dependencia Maven| D
+
+    D -->|Dependencia Maven| PA
+
+    PJ -->|Implementa Strategy| PA
+    PJ -->|Utiliza entidades| D
+
+    PS -->|Implementa Strategy| PA
+    PS -->|Utiliza entidades| D
+    PS -->|Utiliza biblioteca| SCALA
+
+    P -->|Utiliza entidades| D
+    P --> JDBC
+    JDBC --> DB
+
+    AC -.->|Carga dinámica mediante Reflection| PJ
+    AC -.->|Carga dinámica mediante Reflection| PS
+
+    classDef app fill:#2563eb,color:#fff,stroke:#1d4ed8
+    classDef core fill:#0f766e,color:#fff,stroke:#115e59
+    classDef api fill:#7c3aed,color:#fff,stroke:#6d28d9
+    classDef domain fill:#475569,color:#fff,stroke:#334155
+    classDef plugins fill:#15803d,color:#fff,stroke:#166534
+    classDef data fill:#b45309,color:#fff,stroke:#92400e
+
+    class L app
+    class AC core
+    class PA api
+    class D domain
+    class PJ,PS plugins
+    class P,JDBC,DB data
