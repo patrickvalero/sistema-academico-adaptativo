@@ -1,0 +1,56 @@
+
+flowchart TD
+    A([INICIO]) --> B["ConsoleApplication"]
+    B --> C["Recuperar estudiantes y calificaciones"]
+    C --> D["Crear GradeBookSnapshot"]
+    D --> E["AdaptiveProcessor recibe los datos"]
+    E --> F["Calcular cantidad de estudiantes y notas"]
+    F --> G["Crear ExecutionContext"]
+    G --> H["AdaptiveSelector evalúa las reglas"]
+
+    H --> I{"¿Qué volumen de datos existe?"}
+
+    I -->|"Hasta 100 estudiantes y 500 notas"| J["Java Basic"]
+    I -->|"Hasta 1000 estudiantes y 5000 notas, fuera del pequeño"| K["Java Streams"]
+    I -->|"Supera algún límite mediano"| L["Scala Functional"]
+
+    J --> M["Obtener identificador del plugin"]
+    K --> M
+    L --> M
+
+    M --> N["ReflectionPluginLoader"]
+    N --> O["Buscar clase mediante Class.forName()"]
+    O --> P{"¿Implementa Strategy?"}
+
+    P -->|No| ERR1["PluginLoadException"]
+    P -->|Sí| Q["Instanciar mediante Reflection"]
+
+    Q --> R{"¿El plugin admite las métricas?"}
+    R -->|No| ERR2["PluginLoadException"]
+    R -->|Sí| S["Ejecutar estrategia seleccionada"]
+
+    S --> T{"¿Resultado exitoso y válido?"}
+    T -->|No| ERR3["ProcessingException"]
+    T -->|Sí| U["Calcular tiempo de ejecución"]
+
+    U --> V["Crear AdaptiveExecution"]
+    V --> W["Obtener AnalysisReport"]
+    W --> X["Mostrar resultados en consola"]
+    X --> Y["Guardar historial en SQLite"]
+    Y --> Z([FIN])
+
+    ERR1 --> FINERR([FIN CON ERROR])
+    ERR2 --> FINERR
+    ERR3 --> FINERR
+
+    classDef start fill:#15803d,color:#fff,stroke:#166534
+    classDef process fill:#2563eb,color:#fff,stroke:#1d4ed8
+    classDef decision fill:#d97706,color:#fff,stroke:#b45309
+    classDef error fill:#dc2626,color:#fff,stroke:#991b1b
+    classDef finish fill:#15803d,color:#fff,stroke:#166534
+
+    class A,Z start
+    class B,C,D,E,F,G,H,J,K,L,M,N,O,Q,S,U,V,W,X,Y process
+    class I,P,R,T decision
+    class ERR1,ERR2,ERR3 error
+    class FINERR error
