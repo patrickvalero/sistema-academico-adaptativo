@@ -236,7 +236,8 @@ También se verificó el funcionamiento del menú interactivo, el registro de es
 **Repositorio oficial:**  
 https://github.com/patrickvalero/sistema-academico-adaptativo
 
-El desarrollo se realiza de manera individual. El historial de commits del repositorio permite identificar los cambios y las contribuciones realizadas durante la implementación.
+**VIDEO YOUTUBE:**  
+https://youtu.be/2j3pZn23Seg
 
 ---
 
