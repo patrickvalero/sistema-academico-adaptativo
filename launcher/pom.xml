@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>pe.edu.poo</groupId><artifactId>sistema-academico-adaptativo</artifactId><version>1.0.0</version><relativePath>../pom.xml</relativePath></parent>
+  <artifactId>launcher</artifactId>
+  <name>launcher</name>
+  <dependencies><dependency><groupId>pe.edu.poo</groupId><artifactId>plugin-api</artifactId><version>1.0.0</version></dependency><dependency><groupId>pe.edu.poo</groupId><artifactId>domain</artifactId><version>1.0.0</version></dependency><dependency><groupId>pe.edu.poo</groupId><artifactId>adaptive-core</artifactId><version>1.0.0</version></dependency><dependency><groupId>pe.edu.poo</groupId><artifactId>plugins-java</artifactId><version>1.0.0</version></dependency><dependency><groupId>pe.edu.poo</groupId><artifactId>plugins-scala</artifactId><version>1.0.0</version></dependency><dependency><groupId>pe.edu.poo</groupId><artifactId>persistence</artifactId><version>1.0.0</version></dependency><dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>${junit.version}</version><scope>test</scope></dependency></dependencies>
+  <build><plugins><plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><configuration><mainClass>pe.edu.poo.launcher.Main</mainClass></configuration></plugin></plugins></build>
+</project>

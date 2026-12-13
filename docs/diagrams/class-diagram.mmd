@@ -1,0 +1,40 @@
+classDiagram
+  class Strategy~I,O~ {
+    <<interface>>
+    +id() String
+    +supports(ExecutionContext) boolean
+    +execute(I) Result~O~
+  }
+  class BasicJavaStrategy
+  class StreamJavaStrategy
+  class ScalaAnalysisStrategy
+  Strategy <|.. BasicJavaStrategy
+  Strategy <|.. StreamJavaStrategy
+  Strategy <|.. ScalaAnalysisStrategy
+  class AdaptiveProcessor
+  class AdaptiveSelector
+  class ReflectionPluginLoader
+  AdaptiveProcessor --> AdaptiveSelector
+  AdaptiveProcessor --> ReflectionPluginLoader
+  AdaptiveProcessor ..> Strategy
+  class Student {
+    -code String
+    -fullName String
+    -grades List~Grade~
+    +addGrade(Grade)
+    +average() double
+    +isApproved() boolean
+  }
+  class Grade {
+    +subject String
+    +score double
+  }
+  Student "1" *-- "0..*" Grade
+  class GradeBookSnapshot
+  class AnalysisReport
+  GradeBookSnapshot o-- Student
+  Strategy ..> GradeBookSnapshot
+  Strategy ..> AnalysisReport
+  class SqliteStudentRepository
+  SqliteStudentRepository ..|> StudentRepository
+  SqliteStudentRepository --> Student

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>pe.edu.poo</groupId><artifactId>sistema-academico-adaptativo</artifactId><version>1.0.0</version><relativePath>../pom.xml</relativePath></parent>
+  <artifactId>plugins-scala</artifactId>
+  <name>plugins-scala</name>
+  <dependencies><dependency><groupId>pe.edu.poo</groupId><artifactId>plugin-api</artifactId><version>1.0.0</version></dependency><dependency><groupId>pe.edu.poo</groupId><artifactId>domain</artifactId><version>1.0.0</version></dependency><dependency><groupId>org.scala-lang</groupId><artifactId>scala3-library_3</artifactId><version>${scala.version}</version></dependency></dependencies>
+  <build><plugins><plugin><groupId>net.alchim31.maven</groupId><artifactId>scala-maven-plugin</artifactId><executions><execution><id>scala-compile</id><phase>process-resources</phase><goals><goal>add-source</goal><goal>compile</goal></goals></execution><execution><id>scala-test-compile</id><phase>process-test-resources</phase><goals><goal>testCompile</goal></goals></execution></executions></plugin></plugins></build>
+</project>
