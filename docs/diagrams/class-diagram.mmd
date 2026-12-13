@@ -1,40 +1,238 @@
+
 classDiagram
-  class Strategy~I,O~ {
-    <<interface>>
-    +id() String
-    +supports(ExecutionContext) boolean
-    +execute(I) Result~O~
-  }
-  class BasicJavaStrategy
-  class StreamJavaStrategy
-  class ScalaAnalysisStrategy
-  Strategy <|.. BasicJavaStrategy
-  Strategy <|.. StreamJavaStrategy
-  Strategy <|.. ScalaAnalysisStrategy
-  class AdaptiveProcessor
-  class AdaptiveSelector
-  class ReflectionPluginLoader
-  AdaptiveProcessor --> AdaptiveSelector
-  AdaptiveProcessor --> ReflectionPluginLoader
-  AdaptiveProcessor ..> Strategy
-  class Student {
-    -code String
-    -fullName String
-    -grades List~Grade~
-    +addGrade(Grade)
-    +average() double
-    +isApproved() boolean
-  }
-  class Grade {
-    +subject String
-    +score double
-  }
-  Student "1" *-- "0..*" Grade
-  class GradeBookSnapshot
-  class AnalysisReport
-  GradeBookSnapshot o-- Student
-  Strategy ..> GradeBookSnapshot
-  Strategy ..> AnalysisReport
-  class SqliteStudentRepository
-  SqliteStudentRepository ..|> StudentRepository
-  SqliteStudentRepository --> Student
+direction TB
+
+namespace PluginAPI {
+    class Strategy~I,O~ {
+        <<interface>>
+        +id() String
+        +supports(context) boolean
+        +execute(input) Result~O~
+    }
+
+    class ExecutionContext {
+        <<record>>
+        +studentCount int
+        +gradeCount int
+    }
+
+    class Result~T~ {
+        <<record>>
+        +successful boolean
+        +value T
+        +message String
+        +success(value) Result~T~
+        +failure(message) Result~T~
+    }
+
+    class ProcessingException {
+        +ProcessingException(message)
+        +ProcessingException(message,cause)
+    }
+}
+
+namespace Domain {
+    class Student {
+        -code String
+        -fullName String
+        -grades List~Grade~
+        +getCode() String
+        +getFullName() String
+        +setFullName(name) void
+        +getGrades() List~Grade~
+        +addGrade(grade) void
+        +average() double
+        +isApproved() boolean
+    }
+
+    class Grade {
+        <<record>>
+        +subject String
+        +score double
+    }
+
+    class GradeBookSnapshot {
+        <<record>>
+        +students List~Student~
+        +totalGrades() int
+    }
+
+    class AnalysisReport {
+        <<record>>
+        +studentCount int
+        +gradeCount int
+        +approvedStudents int
+        +failedStudents int
+        +overallAverage double
+        +highestGrade double
+        +lowestGrade double
+    }
+
+    class ExecutionHistory {
+        <<record>>
+        +executedAt LocalDateTime
+        +strategyId String
+        +studentCount int
+        +gradeCount int
+        +elapsedMillis long
+        +selectionReason String
+        +overallAverage double
+    }
+}
+
+namespace AdaptiveCore {
+    class AdaptiveProcessor {
+        -PLUGINS Map
+        -selector AdaptiveSelector
+        -loader ReflectionPluginLoader
+        +process(snapshot) AdaptiveExecution
+    }
+
+    class AdaptiveSelector {
+        +select(context) Selection
+    }
+
+    class ReflectionPluginLoader {
+        +load(className) Strategy
+    }
+
+    class AdaptiveExecution {
+        <<record>>
+        +strategyId String
+        +reason String
+        +elapsedMillis long
+        +report AnalysisReport
+    }
+
+    class Selection {
+        <<record>>
+        +strategyId String
+        +reason String
+    }
+
+    class PluginLoadException {
+        +PluginLoadException(message)
+        +PluginLoadException(message,cause)
+    }
+}
+
+namespace JavaPlugins {
+    class BasicJavaStrategy {
+        +id() String
+        +supports(context) boolean
+        +execute(input) Result
+    }
+
+    class StreamJavaStrategy {
+        +id() String
+        +supports(context) boolean
+        +execute(input) Result
+    }
+}
+
+namespace ScalaPlugins {
+    class ScalaAnalysisStrategy {
+        +id() String
+        +supports(context) boolean
+        +execute(input) Result
+    }
+}
+
+namespace Persistence {
+    class StudentRepository {
+        <<interface>>
+        +save(student) void
+        +findAll() List
+        +findByCode(code) Optional
+        +updateName(code,name) void
+        +deleteByCode(code) void
+        +addGrade(code,grade) void
+        +saveHistory(history) void
+        +findHistory() List
+    }
+
+    class SqliteStudentRepository {
+        -url String
+        +SqliteStudentRepository(databasePath)
+        +save(student) void
+        +findAll() List
+        +findByCode(code) Optional
+        +updateName(code,name) void
+        +deleteByCode(code) void
+        +addGrade(code,grade) void
+        +saveHistory(history) void
+        +findHistory() List
+    }
+}
+
+namespace Launcher {
+    class Main {
+        +main(args) void
+    }
+
+    class ConsoleApplication {
+        -repository StudentRepository
+        -processor AdaptiveProcessor
+        -scanner Scanner
+        +run() void
+        -showMenu() void
+        -registerStudent() void
+        -listStudents() void
+        -updateStudent() void
+        -deleteStudent() void
+        -registerGrade() void
+        -consultAverages() void
+        -executeAdaptiveEngine() void
+        -demonstrateScenarios() void
+        -showHistory() void
+    }
+}
+
+Strategy <|.. BasicJavaStrategy
+Strategy <|.. StreamJavaStrategy
+Strategy <|.. ScalaAnalysisStrategy
+
+Exception <|-- ProcessingException
+Exception <|-- PluginLoadException
+
+Student "1" *-- "0..*" Grade : contiene
+GradeBookSnapshot "1" o-- "0..*" Student : agrupa
+
+AdaptiveProcessor *-- AdaptiveSelector
+AdaptiveProcessor *-- ReflectionPluginLoader
+AdaptiveProcessor ..> ExecutionContext
+AdaptiveProcessor ..> Selection
+AdaptiveProcessor ..> Strategy
+AdaptiveProcessor ..> GradeBookSnapshot
+AdaptiveProcessor ..> AdaptiveExecution
+
+AdaptiveSelector ..> ExecutionContext
+AdaptiveSelector ..> Selection
+ReflectionPluginLoader ..> Strategy
+
+AdaptiveExecution --> AnalysisReport
+Strategy ..> Result
+Strategy ..> ExecutionContext
+BasicJavaStrategy ..> GradeBookSnapshot
+BasicJavaStrategy ..> AnalysisReport
+StreamJavaStrategy ..> GradeBookSnapshot
+StreamJavaStrategy ..> AnalysisReport
+ScalaAnalysisStrategy ..> GradeBookSnapshot
+ScalaAnalysisStrategy ..> AnalysisReport
+
+SqliteStudentRepository ..|> StudentRepository
+StudentRepository ..> Student
+StudentRepository ..> Grade
+StudentRepository ..> ExecutionHistory
+SqliteStudentRepository ..> Student
+SqliteStudentRepository ..> Grade
+SqliteStudentRepository ..> ExecutionHistory
+
+ConsoleApplication --> StudentRepository
+ConsoleApplication --> AdaptiveProcessor
+ConsoleApplication ..> GradeBookSnapshot
+ConsoleApplication ..> ExecutionHistory
+
+Main ..> SqliteStudentRepository
+Main ..> AdaptiveProcessor
+Main ..> ConsoleApplication
